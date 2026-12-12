@@ -19,6 +19,7 @@ import {
   Play,
   Pause,
   SkipForward,
+  Square,
   SkipBack,
   Shirt,
   LibraryBig,
@@ -78,6 +79,7 @@ function App({ initial }: { initial: State }) {
   const [s, set] = useState(initial),
     [now, tick] = useState(Date.now()),
     [panel, show] = useState(''),
+    [cloudId, selectCloud] = useState(''),
     [level, choose] = useState(0),
     [draft, edit] = useState<Entry | null>(null),
     [selected, pick] = useState('desk'),
@@ -241,7 +243,8 @@ function App({ initial }: { initial: State }) {
   }
   const date = new Date(now),
     Weather = [Sun, Sunset, Moon, CloudRain][s.room.weather],
-    playlist = s.playlist
+    playlist = s.playlist,
+    cloud = playlist.cloud?.find((list) => list.id === cloudId)
   const focus = timer && !guest,
     action = focus ? (timer.breakTime || timer.pause ? 'rest' : 'focus') : pose
   const fullscreen = () => {
@@ -369,26 +372,40 @@ function App({ initial }: { initial: State }) {
                 >
                   <i className={'disc ' + (playing ? 'spin' : '')} />
                   <div>
-                    <small>小屋 FM</small>
-                    <b>{playlist.tracks[playlist.index].title}</b>
+                    <small>{cloud ? '网易云' : '小屋 FM'}</small>
+                    <b>
+                      {cloud?.name || playlist.tracks[playlist.index].title}
+                    </b>
                   </div>
                 </button>
-                <button title="上一首" onClick={() => music(-1)}>
-                  <SkipBack size={16} fill="currentColor" />
-                </button>
-                <button
-                  title={playing ? '暂停音乐' : '播放音乐'}
-                  onClick={() => music(0)}
-                >
-                  {playing ? (
-                    <Pause fill="currentColor" />
-                  ) : (
-                    <Play fill="currentColor" />
-                  )}
-                </button>
-                <button title="下一首" onClick={() => music(1)}>
-                  <SkipForward size={16} fill="currentColor" />
-                </button>
+                {cloud ? (
+                  <button
+                    className="stop-cloud"
+                    title="停止网易云播放"
+                    onClick={() => selectCloud('')}
+                  >
+                    <Square size={16} fill="currentColor" />
+                  </button>
+                ) : (
+                  <>
+                    <button title="上一首" onClick={() => music(-1)}>
+                      <SkipBack size={16} fill="currentColor" />
+                    </button>
+                    <button
+                      title={playing ? '暂停音乐' : '播放音乐'}
+                      onClick={() => music(0)}
+                    >
+                      {playing ? (
+                        <Pause fill="currentColor" />
+                      ) : (
+                        <Play fill="currentColor" />
+                      )}
+                    </button>
+                    <button title="下一首" onClick={() => music(1)}>
+                      <SkipForward size={16} fill="currentColor" />
+                    </button>
+                  </>
+                )}
               </div>
               <button className="cta" onClick={() => open('desk')}>
                 <span>
@@ -410,9 +427,35 @@ function App({ initial }: { initial: State }) {
             {duration(Math.max(peers.data.until - now, 0))}
           </button>
         )}
-        {panel && (
+        {panel && <div className="scrim" onClick={() => open()} />}
+        {/* Keep the cross-origin player mounted while studying, including with another panel open. */}
+        {(panel === 'music' || cloud) && (
+          <aside
+            className={panel === 'music' ? '' : 'radio-away'}
+            aria-label="音乐盒"
+            aria-hidden={panel !== 'music'}
+            inert={panel !== 'music'}
+          >
+            <header>
+              <h1>
+                音乐盒<em>RADIO</em>
+              </h1>
+              <button title="关闭" onClick={() => open()}>
+                <X />
+              </button>
+            </header>
+            <div className="body">
+              <Music
+                cloud={cloud}
+                select={selectCloud}
+                player={player}
+                init={init}
+              />
+            </div>
+          </aside>
+        )}
+        {panel && panel !== 'music' && (
           <>
-            <div className="scrim" onClick={() => open()} />
             <aside key={panel} aria-label={titles[panel][0]}>
               <header>
                 <h1>
@@ -438,8 +481,6 @@ function App({ initial }: { initial: State }) {
                   <Editor selected={selected} pick={pick} />
                 ) : panel === 'closet' ? (
                   <Wardrobe />
-                ) : panel === 'music' ? (
-                  <Music player={player} init={init} />
                 ) : panel === 'settings' ? (
                   <Options />
                 ) : panel === 'share' ? (

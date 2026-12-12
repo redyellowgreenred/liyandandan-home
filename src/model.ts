@@ -81,6 +81,7 @@ export type Timer = {
 }
 export type Track = { id: string; title: string; src?: string }
 export type Playlist = {
+  cloud?: import('./cloudList').CloudList[]
   tracks: Track[]
   volume: number
   ambient: number[]

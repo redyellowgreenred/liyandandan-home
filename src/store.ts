@@ -1,3 +1,4 @@
+import { restoreLists } from './cloudList'
 import { createContext, useContext } from 'react'
 import { get, set } from 'idb-keyval'
 import {
@@ -61,6 +62,7 @@ export function valid(s: State) {
     ...s,
     playlist: {
       ...s.playlist,
+      cloud: restoreLists(s.playlist.cloud),
       tracks,
       index: Math.max(
         0,

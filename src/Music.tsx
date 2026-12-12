@@ -1,3 +1,5 @@
+import type { CloudList } from './cloudList'
+import { CloudMusic } from './CloudMusic'
 import { useEffect, useRef, useState } from 'react'
 import {
   Repeat1,
@@ -221,14 +223,19 @@ export function useMusic(
   return { music, playing, init, player }
 }
 export function Music({
+  cloud,
+  select,
   init,
   player,
 }: {
+  cloud?: CloudList
+  select: (id: string) => void
   init: () => void
   player: React.RefObject<HTMLAudioElement | null>
 }) {
   const { s, playing, update, music, toast } = useRoom(),
     p = s.playlist
+  const [online, switchSource] = useState(!!cloud)
   const [filter, show] = useState('全部')
   const current = p.tracks[p.index],
     credit = credits(current.id)
@@ -243,162 +250,194 @@ export function Music({
   const patch = (x: Partial<Playlist>) => update({ playlist: { ...p, ...x } })
   return (
     <>
-      <div className="album">
-        <i className={playing ? 'spin' : ''} />
-        <div className="song-heading">
-          <h2>{current.title}</h2>
-          {credit ? (
-            <>
-              <a href={origin(credit.id)} target="_blank" rel="noreferrer">
-                {credit.original} · Kevin MacLeod
-              </a>
-              <small>
-                <a
-                  href="https://creativecommons.org/licenses/by/4.0/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  CC BY 4.0
-                </a>{' '}
-                · 转码及音量调整
-              </small>
-            </>
-          ) : (
-            <small>{current.src ? '本地音乐' : '小屋原创 · 合成器'}</small>
-          )}
-        </div>
-      </div>
-      <div className="tabs">
-        <button title="上一首" onClick={() => music(-1)}>
-          <SkipBack />
-        </button>
+      <div className="tabs source">
         <button
-          title={playing ? '暂停播放' : '播放'}
-          className="active"
-          onClick={() => music(0)}
-        >
-          {playing ? <Pause /> : <Play />}
-        </button>
-        <button title="下一首" onClick={() => music(1)}>
-          <SkipForward />
-        </button>
-        <button
-          title="单曲循环"
-          className={p.loop ? 'active' : ''}
-          onClick={() => patch({ loop: !p.loop })}
-        >
-          <Repeat1 />
-        </button>
-      </div>
-      <div className="timeline">
-        {duration(1000 * (audio?.currentTime || 0))}
-        <input
-          type="range"
-          min={0}
-          max={total || 1}
-          step=".1"
-          disabled={!audio || !Number.isFinite(audio.duration)}
-          value={audio?.currentTime || 0}
-          aria-label="播放进度"
-          data-track={audio?.dataset.track}
-          onInput={(e) => {
-            if (audio) audio.currentTime = +e.currentTarget.value
+          aria-pressed={!online}
+          className={online ? '' : 'active'}
+          onClick={() => {
+            select('')
+            switchSource(false)
           }}
-        />
-        {duration(1000 * Math.round(total))}
+        >
+          小屋音乐
+        </button>
+        <button
+          aria-pressed={online}
+          className={online ? 'active' : ''}
+          onClick={() => switchSource(true)}
+        >
+          网易云
+        </button>
       </div>
-      <label>
-        音乐音量
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step=".01"
-          value={p.volume}
-          onChange={(e) => patch({ volume: +e.target.value })}
-        />
-      </label>
-      <h3>我的歌单 · {p.tracks.length} 首</h3>
-      <div className="tabs wrap genre">
-        {[
-          '全部',
-          '小屋',
-          '琴键',
-          '原声',
-          '爵士',
-          '氛围',
-          ...(p.tracks.some((t) => t.src) ? ['本地'] : []),
-        ].map((c) => (
-          <button
-            key={c}
-            className={filter === c ? 'active' : ''}
-            onClick={() => show(c)}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-      <div className="queue">
-        {p.tracks.map((t, i) => {
-          const data = details(t.id)
-          if (filter !== '全部' && filter !== (data?.category || '本地'))
-            return null
-          return (
-            <div key={t.id} className="line">
-              <button
-                aria-current={i === p.index ? 'true' : undefined}
-                data-track={t.id}
-                className="plain grow song"
-                onClick={() => music(i - p.index)}
-              >
-                <small>
-                  {i === p.index && playing
-                    ? '▶'
-                    : String(i + 1).padStart(2, '0')}
-                </small>
-                <span>{t.title}</span>
-                <small>{data ? duration(data.seconds * 1000) : '本地'}</small>
-              </button>
-              {t.src && (
-                <button
-                  aria-label="移除歌曲"
-                  onClick={() => {
-                    if (p.tracks.filter((x) => x.src).length === 1) show('全部')
-                    patch({
-                      tracks: p.tracks.filter((a) => a !== t),
-                      index:
-                        p.index === i ? 0 : p.index > i ? p.index - 1 : p.index,
-                    })
-                  }}
-                >
-                  <Trash2 />
-                </button>
+      {online ? (
+        <CloudMusic current={cloud} select={select} />
+      ) : (
+        <>
+          <div className="album">
+            <i className={playing ? 'spin' : ''} />
+            <div className="song-heading">
+              <h2>{current.title}</h2>
+              {credit ? (
+                <>
+                  <a href={origin(credit.id)} target="_blank" rel="noreferrer">
+                    {credit.original} · Kevin MacLeod
+                  </a>
+                  <small>
+                    <a
+                      href="https://creativecommons.org/licenses/by/4.0/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      CC BY 4.0
+                    </a>{' '}
+                    · 转码及音量调整
+                  </small>
+                </>
+              ) : (
+                <small>{current.src ? '本地音乐' : '小屋原创 · 合成器'}</small>
               )}
             </div>
-          )
-        })}
-      </div>
-      <label className="file">
-        ＋ 导入本地音乐
-        <input
-          type="file"
-          accept="audio/*"
-          multiple
-          onChange={async (e) => {
-            let files = [...(e.target.files || [])]
-            if (files.some((f) => f.size > 25e6))
-              return toast('单首音乐请小于 25 MB')
-            const tracks = await Promise.all(
-              files.map(async (f) => ({
-                id: crypto.randomUUID(),
-                title: f.name,
-                src: await readFile(f),
-              })),
-            )
-            patch({ tracks: p.tracks.concat(tracks) })
-          }}
-        />
-      </label>
+          </div>
+          <div className="tabs">
+            <button title="上一首" onClick={() => music(-1)}>
+              <SkipBack />
+            </button>
+            <button
+              title={playing ? '暂停播放' : '播放'}
+              className="active"
+              onClick={() => music(0)}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+            <button title="下一首" onClick={() => music(1)}>
+              <SkipForward />
+            </button>
+            <button
+              title="单曲循环"
+              className={p.loop ? 'active' : ''}
+              onClick={() => patch({ loop: !p.loop })}
+            >
+              <Repeat1 />
+            </button>
+          </div>
+          <div className="timeline">
+            {duration(1000 * (audio?.currentTime || 0))}
+            <input
+              type="range"
+              min={0}
+              max={total || 1}
+              step=".1"
+              disabled={!audio || !Number.isFinite(audio.duration)}
+              value={audio?.currentTime || 0}
+              aria-label="播放进度"
+              data-track={audio?.dataset.track}
+              onInput={(e) => {
+                if (audio) audio.currentTime = +e.currentTarget.value
+              }}
+            />
+            {duration(1000 * Math.round(total))}
+          </div>
+          <label>
+            音乐音量
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step=".01"
+              value={p.volume}
+              onChange={(e) => patch({ volume: +e.target.value })}
+            />
+          </label>
+          <h3>我的歌单 · {p.tracks.length} 首</h3>
+          <div className="tabs wrap genre">
+            {[
+              '全部',
+              '小屋',
+              '琴键',
+              '原声',
+              '爵士',
+              '氛围',
+              ...(p.tracks.some((t) => t.src) ? ['本地'] : []),
+            ].map((c) => (
+              <button
+                key={c}
+                className={filter === c ? 'active' : ''}
+                onClick={() => show(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <div className="queue">
+            {p.tracks.map((t, i) => {
+              const data = details(t.id)
+              if (filter !== '全部' && filter !== (data?.category || '本地'))
+                return null
+              return (
+                <div key={t.id} className="line">
+                  <button
+                    aria-current={i === p.index ? 'true' : undefined}
+                    data-track={t.id}
+                    className="plain grow song"
+                    onClick={() => music(i - p.index)}
+                  >
+                    <small>
+                      {i === p.index && playing
+                        ? '▶'
+                        : String(i + 1).padStart(2, '0')}
+                    </small>
+                    <span>{t.title}</span>
+                    <small>
+                      {data ? duration(data.seconds * 1000) : '本地'}
+                    </small>
+                  </button>
+                  {t.src && (
+                    <button
+                      aria-label="移除歌曲"
+                      onClick={() => {
+                        if (p.tracks.filter((x) => x.src).length === 1)
+                          show('全部')
+                        patch({
+                          tracks: p.tracks.filter((a) => a !== t),
+                          index:
+                            p.index === i
+                              ? 0
+                              : p.index > i
+                                ? p.index - 1
+                                : p.index,
+                        })
+                      }}
+                    >
+                      <Trash2 />
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          <label className="file">
+            ＋ 导入本地音乐
+            <input
+              type="file"
+              accept="audio/*"
+              multiple
+              onChange={async (e) => {
+                let files = [...(e.target.files || [])]
+                if (files.some((f) => f.size > 25e6))
+                  return toast('单首音乐请小于 25 MB')
+                const tracks = await Promise.all(
+                  files.map(async (f) => ({
+                    id: crypto.randomUUID(),
+                    title: f.name,
+                    src: await readFile(f),
+                  })),
+                )
+                patch({ tracks: p.tracks.concat(tracks) })
+              }}
+            />
+          </label>
+        </>
+      )}
       <h3>环境混音</h3>
       {['细雨', '晚风', '壁炉'].map((t, i) => (
         <label key={t} className="row">
