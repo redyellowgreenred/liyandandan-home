@@ -8,7 +8,7 @@ const snap = async (p, name) => {
     })
   }
 }
-test('六种角色分别可用、换装记忆和刷新恢复', async ({ page: p }) => {
+test('七种角色分别可用、换装记忆和刷新恢复', async ({ page: p }) => {
   test.setTimeout(160000)
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message))
@@ -16,9 +16,10 @@ test('六种角色分别可用、换装记忆和刷新恢复', async ({ page: p 
   await expect(p).toHaveTitle('李彦蛋蛋的温馨小屋')
   await p.getByTitle('角色衣柜').click()
   const portraits = p.locator('.portrait')
-  await expect(portraits).toHaveCount(6)
-  await p.waitForSelector('canvas[data-avatar=Shibu]')
+  await expect(portraits).toHaveCount(7)
+  await p.waitForSelector('canvas[data-avatar=Aoi]')
   for (const [i, id] of [
+    'Aoi',
     'Shibu',
     'Shino',
     'Fumiriya',
@@ -27,9 +28,9 @@ test('六种角色分别可用、换装记忆和刷新恢复', async ({ page: p 
     'Orbit',
     'Mikan',
   ].entries()) {
-    await portraits.nth(i === 6 ? 3 : i).click()
+    await portraits.nth(i === 7 ? 4 : i).click()
     await p.waitForSelector('canvas[data-avatar=' + id + ']')
-    if (i === 3) {
+    if (i === 4) {
       await snap(p, 'characters')
       await p.getByRole('button', { name: '下装' }).click()
       await p.getByLabel('#556584').click()

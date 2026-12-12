@@ -8,6 +8,8 @@ import {
 } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
+  Camera,
+  Download,
   Settings2,
   Sun,
   Sunset,
@@ -83,11 +85,38 @@ function App({ initial }: { initial: State }) {
     [level, choose] = useState(0),
     [draft, edit] = useState<Entry | null>(null),
     [selected, pick] = useState('desk'),
+    [photo, frame] = useState(false),
+    [portrait, crop] = useState(false),
+    [saving, busy] = useState(false),
     [hidden, hide] = useState(false),
     [message, say] = useState(''),
     [pose, act] = useState('idle'),
     [guest] = useState(visit),
     [error, fail] = useState('')
+  const camera = useRef<
+    null | ((portrait: boolean, mono: boolean) => Promise<Blob>)
+  >(null)
+  async function savePhoto() {
+    if (!camera.current) return toast('当前设备未启用三维渲染')
+    busy(true)
+    try {
+      const blob = await camera.current(portrait, s.mono)
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download =
+        '李彦蛋蛋的温馨小屋-' +
+        weather[s.room.weather] +
+        '-' +
+        Date.now() +
+        '.png'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+    } catch (e) {
+      toast(e instanceof Error ? e.message : '照片保存失败，请重试')
+    } finally {
+      busy(false)
+    }
+  }
   const alarm = useRef(0),
     scroll = useRef<HTMLDivElement>(null),
     previous = useRef(initial)
@@ -133,13 +162,14 @@ function App({ initial }: { initial: State }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (panel) open()
+        if (photo) frame(false)
+        else if (panel) open()
         else hide(!hidden)
       }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [panel, hidden, draft])
+  }, [panel, hidden, draft, photo])
   useEffect(() => {
     scroll.current?.scrollTo(0, 0)
   }, [draft?.id, panel])
@@ -199,7 +229,7 @@ function App({ initial }: { initial: State }) {
       finish(true)
   }, [timer, now])
   function select(id: string) {
-    if (!id || hidden || guest) return
+    if (!id || hidden || photo || guest) return
     if (panel === 'edit') {
       pick(
         id.startsWith('shelf') || id.startsWith('entry')
@@ -283,6 +313,8 @@ function App({ initial }: { initial: State }) {
         }
       >
         <Scene
+          camera={camera}
+          photo={photo}
           room={room?.room || s.room}
           avatar={room?.avatar || s.user.avatar}
           items={room ? empty : s.items}
@@ -294,8 +326,33 @@ function App({ initial }: { initial: State }) {
           action={action}
           selected={selected}
         />
-        <div className="light" />
+        {!photo && <div className="light" />}
+        {photo && (
+          <>
+            {portrait && <div className="photo-guide" />}
+            <div className="viewfinder">
+              <button aria-pressed={!portrait} onClick={() => crop(false)}>
+                原比例
+              </button>
+              <button aria-pressed={portrait} onClick={() => crop(true)}>
+                3:4
+              </button>
+              <button
+                className="save-photo"
+                onClick={savePhoto}
+                disabled={saving}
+              >
+                <Download size={18} />
+                {saving ? '导出中' : '保存高清图'}
+              </button>
+              <button title="退出摄影" onClick={() => frame(false)}>
+                <X size={20} />
+              </button>
+            </div>
+          </>
+        )}
         {!panel &&
+          !photo &&
           (guest ? (
             <div className="visitor">
               <b>{guest.name} 的房间 · 只读</b>
@@ -341,6 +398,7 @@ function App({ initial }: { initial: State }) {
               </button>
               <div className="top">
                 {[
+                  [Camera, '摄影模式', () => frame(true)],
                   [EyeOff, '隐藏界面', () => hide(true)],
                   [Maximize, '全屏', fullscreen],
                   [Settings, '设置', () => open('settings')],
@@ -421,7 +479,14 @@ function App({ initial }: { initial: State }) {
               )}
             </>
           ))}
-        {peers.data && !panel && (
+        {focus && !photo && !hidden && !panel && (
+          <div className="top">
+            <button title="摄影模式" onClick={() => frame(true)}>
+              <Camera />
+            </button>
+          </div>
+        )}
+        {peers.data && !panel && !photo && (
           <button className="together" onClick={() => open('share')}>
             共学 · {peers.data.people.length} 人　
             {duration(Math.max(peers.data.until - now, 0))}

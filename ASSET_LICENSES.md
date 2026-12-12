@@ -4,6 +4,7 @@
 
 | 本地文件 / 资源 | 来源 | 原始许可和改动 |
 | --- | --- | --- |
+| [Aoi.vrm](public/Aoi.vrm) | [VRoid Studio β · HairSample_Female](https://github.com/madjin/vrm-samples/blob/master/vroid/beta/HairSample_Female.vrm) | 模型内 VRM.meta.licenseName 为 CC0，[官方授权列表](https://vroid.pixiv.help/hc/en-us/articles/4402614652569)也列出此模型。压缩内嵌贴图和缩略图，保留元数据。以“小葵”为展示名，项目代码增加格纹、领结、袖边、裙边、发色与姿势动画。 |
 | [Shibu.vrm](public/Shibu.vrm) | [VRoid Studio β · Sendagaya Shibu](https://github.com/madjin/vrm-samples/blob/master/vroid/beta/Sendagaya_Shibu.vrm) | 模型自身 VRM.meta.licenseName 为 CC0。缩小嵌入纹理及缩略图、使用调色板 PNG 重新编码，保留骨骼与元数据。运行时调整姿态、颜色、配件和着装。 |
 | [Shino.vrm](public/Shino.vrm) | [VRoid Studio β · Sendagaya Shino](https://github.com/madjin/vrm-samples/blob/master/vroid/beta/Sendagaya_Shino.vrm) | 同上，独立核对该文件的 CC0 元数据。 |
 | [Fumiriya.vrm](public/Fumiriya.vrm) | [VRoid Studio β · Sakurada Fumiriya](https://github.com/madjin/vrm-samples/blob/master/vroid/beta/Sakurada_Fumiriya.vrm) | 文件内标记 CC0。缩小并重编码嵌入纹理，调整角色比例，使用项目自己的动作、试衣与配饰系统。 |
@@ -12,6 +13,10 @@
 | 公式与数学字体 | [KaTeX](https://github.com/KaTeX/KaTeX) | MIT，随依赖引入，未自行修改字体。 |
 
 VRoid 样本逐个适用各自许可，参阅 [VRoid 官方说明](https://vroid.pixiv.help/hc/en-us/articles/4402614652569)与 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。以上模型的许可不代表所有 VRoid 模型均可再分发。
+
+## 网易云歌单
+
+用户主动选择歌单时以 iframe 打开[网易云音乐外链播放器](https://music.163.com/outchain/player?type=0&id=19723756&auto=0&height=320)。第三方音频由网易云提供，未下载或打包进本项目。下方的授权只涵盖随项目发布的录音。
 
 ## 音乐盒的外部录音
 
@@ -42,7 +47,7 @@ VRoid 样本逐个适用各自许可，参阅 [VRoid 官方说明](https://vroid
 - [海湾窗景](public/bay.webp) 使用内置 imagegen 工具生成，转为 WebP，在场景中用作窗外全景、照片和笔记本电脑壁纸。生成提示词如下。
 - 家具、书脊、木纹、织物、日历、灯光、粒子、耳机和衣袖由项目代码生成。站点图标为自绘 SVG。
 - 第 1 至 3 首《海风来信》《夜行电车》《午后书店》和三类环境声由项目代码现场合成。
-- 橘饼、糯米和小满由 [Three.js 角色代码](src/companions.ts) 创建。六张角色头像来自本项目试衣间的直接截图。
+- 橘饼、糯米和小满由 [Three.js 角色代码](src/companions.ts) 创建。七张角色头像来自本项目试衣间的直接截图。
 - 文档截图由 Playwright 在本项目中实拍，不含用户提供的参考图。测试所用条目不随应用预置。
 - 第三方程序包的许可记录收录于 [THIRD_PARTY_NOTICES.txt](public/THIRD_PARTY_NOTICES.txt)。依赖的准确版本见 package-lock.json。
 

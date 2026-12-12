@@ -248,13 +248,13 @@ export function Wardrobe() {
         <>
           {tab === 5 && !plush && a.style !== 'Fumiriya' && (
             <div className="tabs">
-              {['Shibu', 'Shino'].map((t, i) => (
+              {['Shibu', 'Shino', 'Aoi'].map((t, i) => (
                 <button
                   key={t}
                   className={a.style === t ? 'active' : ''}
                   onClick={() => apply({ style: t })}
                 >
-                  {i ? '长发' : '短发'}
+                  {['短发', '长发', '双马尾'][i]}
                 </button>
               ))}
             </div>

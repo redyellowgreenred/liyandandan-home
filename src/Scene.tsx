@@ -71,7 +71,8 @@ export default function Scene(s: Stage) {
       far: 13,
     })
     key.shadow.mapSize.set(1536, 1536)
-    key.shadow.normalBias = 0.009
+    key.shadow.normalBias = 0.004
+    key.shadow.radius = 3.5
     key.shadow.bias = -0.0003
     gl.shadowMap.type = T.PCFShadowMap
     let room = group(world),
@@ -150,7 +151,7 @@ export default function Scene(s: Stage) {
           names[id] ||
           levels[+id.slice(5)] ||
           latest.current.items.find((a) => id === 'entry:' + a.id)?.title
-      tooltip.hidden = !text || !!latest.current.panel
+      tooltip.hidden = !text || !!latest.current.panel || latest.current.photo
       tooltip.textContent = text || ''
       tooltip.style.left = Math.min(e.clientX + 16, innerWidth - 155) + 'px'
       tooltip.style.top = Math.min(e.clientY + 18, innerHeight - 50) + 'px'
@@ -171,6 +172,49 @@ export default function Scene(s: Stage) {
     canvas.ondblclick = () => {
       zoom = 1
       vertical = offset = 0
+    }
+    // Take a high-resolution frame only when requested. The centered crop matches the CSS guide.
+    s.camera.current = async (portrait, mono) => {
+      if (canvas.dataset.avatar !== skin || !person)
+        throw Error('角色加载中，请稍候再拍')
+      const camera = cam.clone(),
+        aspect = cam.aspect
+      const ratio = portrait ? 0.75 : aspect
+      const w = portrait ? 1536 : Math.round(2560 * Math.min(ratio, 1))
+      const h = portrait ? 2048 : Math.round(2560 / Math.max(ratio, 1))
+      if (portrait) {
+        const width = Math.max(w, h * aspect),
+          height = Math.max(h, w / aspect)
+        camera.setViewOffset(
+          width,
+          height,
+          (width - w) / 2,
+          (height - h) / 2,
+          w,
+          h,
+        )
+      }
+      const photo = document.createElement('canvas')
+      photo.width = w
+      photo.height = h
+      const ctx = photo.getContext('2d')!
+      const previous = gl.getSize(new T.Vector2()),
+        dpr = gl.getPixelRatio()
+      try {
+        gl.setDrawingBufferSize(w, h, 1)
+        gl.render(world, camera)
+        if (mono) ctx.filter = 'grayscale(100%)'
+        ctx.drawImage(canvas, 0, 0, w, h)
+      } finally {
+        gl.setDrawingBufferSize(previous.x, previous.y, dpr)
+        gl.render(world, cam)
+      }
+      return new Promise<Blob>((resolve, reject) =>
+        photo.toBlob(
+          (blob) => (blob ? resolve(blob) : reject(Error('保存失败，请重试'))),
+          'image/png',
+        ),
+      )
     }
     cam.position.set(0, 1.53, 2.82)
     function draw(n: number) {
@@ -201,12 +245,14 @@ export default function Scene(s: Stage) {
         room = group(world)
         env = studio(room, p)
         let t = p.room.weather
-        ambient.color.set(['#fff9fb', '#ffe6dc', '#9297ee', '#c2d1eb'][t])
-        ambient.groundColor.set(['#ebc8c1', '#e5b0ac', '#976884', '#a7a8bf'][t])
-        ambient.intensity = [2.04, 1.66, 1.08, 1.5][t]
-        key.color.set(['#fff3d2', '#ffbb70', '#958add', '#bedafa'][t])
-        key.intensity = [2.3, 3.1, 0.88, 1.1][t]
-        key.position.x = t === 0 ? -1.5 : 2.4
+        ambient.color.set(['#e1f6ff', '#ffebe4', '#929fea', '#c2d1eb'][t])
+        ambient.groundColor.set(['#e3cfbb', '#d4a2b7', '#92658c', '#a7a8bf'][t])
+        ambient.intensity = [2.26, 1.48, 1.0, 1.5][t]
+        key.color.set(['#fff9e9', '#ffbf76', '#789aff', '#bedafa'][t])
+        key.intensity = [2.85, 3.85, 1.5, 1.1][t]
+        key.position.set(t === 0 ? -1.8 : 1.7, t === 1 ? 1.96 : 3.1, -4.25)
+        fill.color.set(['#fff7ed', '#ffd4bb', '#c4b8ff', '#e4ebff'][t])
+        fill.intensity = [0.68, 0.6, 0.29, 0.62][t]
       }
       if (skin !== p.avatar.style) {
         skin = p.avatar.style
@@ -240,6 +286,7 @@ export default function Scene(s: Stage) {
           p.panel === 'desk' || p.action === 'focus' || p.action === 'read',
         edit = p.panel === 'edit',
         shelf = p.panel === 'shelf'
+      if (p.photo) tooltip.hidden = true
       if (stage?.panel !== p.panel) {
         offset = vertical = 0
         zoom = 1
@@ -261,14 +308,14 @@ export default function Scene(s: Stage) {
         ambient.intensity = 2.25
       }
       if (!wardrobe && stage?.panel === 'closet')
-        ambient.intensity = [2.04, 1.66, 1.08, 1.5][p.room.weather]
+        ambient.intensity = [2.26, 1.48, 1.0, 1.5][p.room.weather]
       book.visible = p.action === 'read' && !wardrobe
       const tm = p.reduce ? 0 : n / 1000
       env?.(tm, p.playing)
       person?.update(tm, wardrobe ? 'stand' : p.action)
-      let pos = new V(0.13, 1.49, 2.75),
-        look = new V(0.02, 1.065, 0),
-        fov = tiny ? 53 : 43
+      let pos = new V(0.04, 1.335, 2.02),
+        look = new V(tiny ? 0.155 : 0.032, 1.07, 0),
+        fov = tiny ? 49 : 38
       if (edit) {
         pos.set(0, 3.91, 3.18)
         look.set(tiny ? 0 : 1.04, 0, tiny ? 0.51 : 0)
@@ -282,8 +329,12 @@ export default function Scene(s: Stage) {
         )
         fov = tiny ? 65 : skin === 'Fumiriya' ? 44 : 41
       } else if (near && avatar.visible) {
-        pos.set(desk.x + 0.2, 1.34, desk.z + 1.89)
-        look.set(desk.x + (p.panel && !tiny ? 0.46 : 0), 1.03, desk.z)
+        pos.set(desk.x - 0.17, 1.265, desk.z + (tiny ? 1.82 : 1.58))
+        look.set(
+          desk.x + (p.panel && !tiny ? 0.46 : tiny ? 0.15 : 0.032),
+          1.03,
+          desk.z,
+        )
         fov = 42
       } else if (shelf) {
         let f = p.room.layout[1]
@@ -324,6 +375,7 @@ export default function Scene(s: Stage) {
     }
     frame = requestAnimationFrame(draw)
     return () => {
+      s.camera.current = null
       stopped = true
       cancelAnimationFrame(frame)
       dispose(world)

@@ -284,18 +284,55 @@ export function studio(root: T.Group, s: Stage) {
   const sky = new T.TextureLoader().load('./bay.webp')
   sky.colorSpace = T.SRGBColorSpace
   let view = print(root, sky, 0, 1.36, -2.13, 4.6, 2.75, true)
-  ;(view.material as T.MeshBasicMaterial).color.set(
-    ['#e1ffff', '#ffffff', '#4f5a9c', '#8a9dc1'][room.weather],
-  )
+  // One bay panorama. Grade sky, clouds and water separately in linear light.
+  const windowMaterial = view.material as T.MeshBasicMaterial
+  if (rain) windowMaterial.color.set('#8a9dc1')
+  if (night || room.weather === 0) {
+    windowMaterial.customProgramCacheKey = () => (night ? 'moon' : 'noon')
+    windowMaterial.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+        #include <map_fragment>
+        vec3 bay = diffuseColor.rgb;
+        float l=dot(bay,vec3(.32,.52,.16));
+        float high=smoothstep(.43,.59,vMapUv.y);
+        float sun=distance((vMapUv-vec2(.713,.602))*vec2(1.75,1.),vec2(0.));
+        ${
+          night
+            ? `
+          vec3 water=vec3(.006,.011,.045)+vec3(.063,.124,.32)*l*l;
+          float moon=smoothstep(.96,1.,l);
+          vec3 air=mix(vec3(.036,.064,.21),vec3(.002,.007,.049),smoothstep(.47,.81,vMapUv.y));
+          diffuseColor.rgb=mix(water,air+vec3(.062,.104,.28)*pow(l,2.),high);
+          diffuseColor.rgb+=vec3(.55,.83,1.)*(moon*.75+exp(-sun*27.)*.36);
+          diffuseColor.rgb+=vec3(1.,.52,.21)*smoothstep(.53,.8,l)*(1.-high)*(1.-smoothstep(.52,.61,vMapUv.x));
+        `
+            : `
+          vec3 sea=mix(vec3(.012,.076,.13),vec3(.4,.88,1.),l);
+          vec3 clouds=mix(vec3(.035,.35,.84),vec3(.99,1.,1.),smoothstep(.10,.71,l));
+          diffuseColor.rgb=mix(mix(sea,bay.bgr,.29),clouds,high)*smoothstep(.0,.095,l);
+        `
+        }
+      `,
+      )
+    }
+  }
   if (night) {
-    for (let i = 0; i < 135; i++)
+    for (let i = 0; i < 130; i++) {
+      const y = rand() * 0.48 + 0.77,
+        x = rand() * 3.1 - 1.55
+      if (x < 0.38 || rand() > 0.67)
+        ball(root, '!#ffdda1', x, y, -2.115, 0.002 + rand() * 0.006)
+    }
+    for (let i = 0; i < 68; i++)
       ball(
         root,
-        '!#ffe5ac',
-        rand() * 3.5 - 1.75,
-        rand() * 0.58 + 0.63,
-        -2.115,
-        rand() * 0.009,
+        '!#e6f5ff',
+        rand() * 3.1 - 1.55,
+        1.68 + rand() * 0.72,
+        -2.11,
+        0.001 + rand() * 0.0036,
       )
   }
   const wall = room.wall
@@ -364,14 +401,28 @@ export function studio(root: T.Group, s: Stage) {
       if (i % 2) {
         tube(root, dark, x, h - 0.02, z, 0.012, 0.055)
         ball(root, '!#fff8bf', x, h - 0.058, z, 0.024, 0.032, 0.024)
-        glow(root, x, h - 0.064, z, 0.26)
+        glow(root, x, h - 0.064, z, night ? 0.39 : 0.235)
       }
     }
     wire(root, dark, pts, 0.005)
   }
-  lights(-2.72, -0.6, 2.57, 0.47, -1.33, 18)
-  lights(-0.6, 1.89, 2.57, 0.43, -1.33, 20)
-  lights(1.89, 3.23, 2.57, 0.49, -1.33, 12)
+  lights(-2.72, -0.6, 2.41, 0.54, -1.33, 18)
+  lights(-0.6, 1.89, 2.41, 0.566, -1.33, 20)
+  lights(1.89, 3.23, 2.41, 0.55, -1.33, 12)
+  const leafShape = new T.PlaneGeometry(1, 1, 8, 12)
+  const blades = leafShape.attributes.position
+  for (let i = 0; i < blades.count; i++) {
+    const u = blades.getX(i) * 2,
+      t = blades.getY(i) + 0.5
+    const curve = Math.sin(Math.PI * t)
+    blades.setXYZ(
+      i,
+      0.054 * u * curve,
+      0.029 * curve - 0.014 * Math.abs(u) * curve,
+      0.205 * t - 0.05,
+    )
+  }
+  leafShape.computeVertexNormals()
   function plant(
     p: T.Object3D,
     x: number,
@@ -403,10 +454,20 @@ export function studio(root: T.Group, s: Stage) {
       )
       const leaf = group(a, X, h, Z, t)
       let col = ['#658445', '#2f664a', '#a1ac50', '#42805c'][i % 4]
-      ball(leaf, col, 0, 0.01, 0.032, 0.045, 0.015, 0.107).rotation.x =
-        r * 4 - 0.76
-      ball(leaf, '#a2b763', 0, 0.023, 0.029, 0.002, 0.002, 0.091).rotation.x =
-        r * 4 - 0.76
+      leaf.rotation.x = r * 4 - 0.72
+      const green = mat(col)
+      green.side = T.DoubleSide
+      mesh(leaf, leafShape, green, 0, 0, 0)
+      wire(
+        leaf,
+        '#a3b573',
+        [
+          [0, 0.001, -0.05],
+          [0, 0.03, 0.052],
+          [0, 0.01, 0.135],
+        ],
+        0.0014,
+      )
     }
   }
   function vine(p: T.Object3D, x: number, y: number, z: number, k: number) {
@@ -430,6 +491,8 @@ export function studio(root: T.Group, s: Stage) {
     }
     wire(p, '#455134', pts, 0.005)
   }
+  vine(root, 1.207, 2.27, -1.44, 15)
+  vine(root, -1.217, 2.26, -1.44, 10)
   const door = label(group(root, -3.19, 0, 0.45, Math.PI / 2), 'share')
   box(door, trim, 0, 1.09, 0, 1, 2.18, 0.07)
   box(door, oak, 0, 1.053, 0.04, 0.888, 2.11, 0.05)
@@ -529,9 +592,9 @@ export function studio(root: T.Group, s: Stage) {
       box(p, fc, 0, 0.665, -0.31, 2, 0.68, 0.19, 0.087).rotation.x = -0.14
       for (let i of [-1, 1]) {
         box(p, fc, i * 0.94, 0.58, 0, 0.17, 0.41, 0.835, 0.068)
-        box(
+        const pillow = box(
           p,
-          i === 1 ? 'f#e5a459' : 'f#fcdbb6',
+          i === 1 ? 'f#d48462' : 'f#f0ceaf',
           i * 0.675,
           0.679,
           -0.04,
@@ -539,7 +602,41 @@ export function studio(root: T.Group, s: Stage) {
           0.392,
           0.172,
           0.086,
-        ).rotation.set(-0.3, 0.31 * i, 0.17 * i)
+        )
+        pillow.rotation.set(-0.28, 0.31 * i, 0.18 * i)
+        // Plump center, pinched corners and a woven contrasting edge.
+        const g = (pillow.geometry = pillow.geometry.clone())
+        const xy = g.attributes.position
+        for (let j = 0; j < xy.count; j++) {
+          const x = xy.getX(j),
+            y = xy.getY(j),
+            z = xy.getZ(j)
+          xy.setXYZ(
+            j,
+            x * (0.91 + 4 * y * y),
+            y * (0.91 + 4 * x * x),
+            z * (1.19 - 3 * (x * x + y * y)),
+          )
+        }
+        const seam = group(
+          p,
+          pillow.position.x,
+          pillow.position.y,
+          pillow.position.z,
+        )
+        seam.rotation.copy(pillow.rotation)
+        for (let k of [-1, 1])
+          wire(
+            seam,
+            'f#f5d5a0',
+            [
+              [k * 0.105, -0.169, 0.079],
+              [k * 0.109, 0, 0.102],
+              [k * 0.105, 0.169, 0.079],
+            ],
+            0.005,
+          )
+        ao(p, 0.65 * i, 0.497, 0, 0.68, 0.54)
       }
       if (alt) {
         for (let x = -0.81; x < 0.89; x += 0.18)
@@ -548,6 +645,20 @@ export function studio(root: T.Group, s: Stage) {
       }
       box(p, 'f#de8b59', 0.28, 0.49, 0.092, 0.43, 0.027, 0.74, 0.013)
       box(p, 'f#de8b59', 0.28, 0.333, 0.446, 0.43, 0.327, 0.03, 0.013)
+      for (let i = 0; i < 17; i++)
+        tube(
+          p,
+          'f#ffdcab',
+          0.082 + i * 0.025,
+          0.15,
+          0.451,
+          0.005,
+          0.072,
+        ).rotation.z = Math.sin(i) * 0.12
+      for (const y of [0.21, 0.229, 0.26])
+        box(p, 'f#ffd49f', 0.28, y, 0.462, 0.43, 0.009, 0.003)
+      for (let k = -3; k <= 3; k++)
+        ball(p, 'f#394862', k * 0.224, 0.809, -0.197, 0.016, 0.016, 0.008)
     }
     if (f.id === 'shelf') {
       box(p, trim, 0, 0.98, -0.203, 1.23, 1.96, 0.037)
@@ -807,14 +918,42 @@ export function studio(root: T.Group, s: Stage) {
       tube(shade, '!#ffefbc', 0, -0.08, 0, 0.133, 0.003)
       ball(shade, '!#ffffce', 0, -0.081, 0, 0.058)
       glow(shade, 0, -0.113, 0, 0.49)
-      const light = new T.PointLight('#ffb960', 0.78, 1.35)
+      const light = new T.PointLight(
+        night ? '#ffc584' : '#ffe2b6',
+        [0.24, 0.63, 1.04, 0.67][room.weather],
+        1.55,
+      )
       shade.add(light)
       light.position.y = -0.145
+      const screenLight = new T.PointLight(
+        '#d0eeff',
+        night ? 0.134 : 0.053,
+        0.95,
+      )
+      pc.add(screenLight)
+      screenLight.position.set(0, 0.16, 0.062)
+      glow(shade, 0, -0.13, 0, night ? 0.7 : 0.24)
+      ao(table, -0.543, 0.751, 0.014, 0.56, 0.53)
+      ao(table, -0.69, 0.751, 0.221, 0.36, 0.39)
       plant(table, -0.69, 0.75, 0.221, 0.74)
       // cup, stationery, notebook
       const mug = group(table, 0.358, 0.75, 0.161)
       tube(mug, cream, 0, 0.074, 0, 0.075, 0.147, 0.836)
-      tube(mug, '#503023', 0, 0.149, 0, 0.067, 0.003)
+      tube(mug, '#7b4327', 0, 0.149, 0, 0.067, 0.003)
+      for (let i = 0; i < 5; i++) {
+        const k = 1 - i * 0.15
+        for (let side of [-1, 1])
+          ball(
+            mug,
+            '#ffe0ab',
+            side * k * 0.013,
+            0.151,
+            i * 0.014 - 0.029,
+            k * 0.019,
+            0.001,
+            0.008,
+          ).rotation.y = side * 0.32
+      }
       wire(
         mug,
         cream,
@@ -827,6 +966,10 @@ export function studio(root: T.Group, s: Stage) {
         0.011,
       )
       ao(mug, 0, 0.001, 0, 0.29, 0.246)
+      for (const h of [0.037, 0.048, 0.14])
+        tube(mug, '#638e94', 0, h, 0, 0.064 + h * 0.08, 0.005)
+      ao(table, 0.5, 0.751, -0.18, 0.77, 0.56)
+      ao(table, 0.65, 0.751, 0.18, 0.55, 0.52)
       const note = label(group(table, 0.482, 0.757, -0.18, -0.14), 'shelf2')
       box(note, '#513335', 0, 0, 0, 0.407, 0.01, 0.269)
       for (let i of [-1, 1]) {
@@ -843,8 +986,31 @@ export function studio(root: T.Group, s: Stage) {
             0.001,
           )
       }
+      const ink = paint(512, 384, (c) => {
+        c.strokeStyle = '#594549'
+        c.lineWidth = 2.4
+        for (let j = 0; j < 9; j++) {
+          c.beginPath()
+          for (let x = 0; x < 355 - 75 * Math.cos(j * 7); x += 3)
+            c.lineTo(
+              36 + x,
+              46 +
+                j * 34 +
+                5 * Math.sin(x * 0.32 + j) +
+                3 * Math.cos(x * 0.65) +
+                Math.sin(j * 6 + x * 0.02) * 3,
+            )
+          c.stroke()
+        }
+        c.fillStyle = '#efb35488'
+        c.fillRect(33, 64, 256, 26)
+        c.fillRect(37, 197, 146, 26)
+      })
+      const scribble = print(note, ink, -0.1, 0.023, 0, 0.18, 0.22)
+      scribble.rotation.set(-Math.PI / 2, 0, Math.PI)
+      scribble.material.transparent = true
       tube(note, '#bc4224', 0.132, 0.029, 0.01, 0.006, 0.21).rotation.x = 1.33
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 3; i++) {
         let pad = group(table, 0.676, 0.773 + 0.044 * i, 0.181, i * 0.07)
         box(pad, palette[i + 1], 0, 0, 0, 0.207, 0.043, 0.305, 0.004)
         box(pad, cream, 0.004, 0, 0, 0.207, 0.031, 0.297)

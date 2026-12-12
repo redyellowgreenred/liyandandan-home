@@ -100,7 +100,7 @@ test('计划与外观、布局持久化、黑白模式', async ({ page: p }) => 
   await text(p, '移除家具').click()
   await text(p, '保存布局').click()
   await p.getByTitle('设置', { exact: true }).click()
-  await text(p, '夜晚').click()
+  await text(p, '深夜自习').click()
   await p.getByLabel('全局黑白模式').check()
   await p.waitForTimeout(200)
   await p.reload()

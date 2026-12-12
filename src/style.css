@@ -1258,3 +1258,73 @@ article a {
 .player > button.stop-cloud {
   display: flex;
 }
+.photo-guide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vw, 75vh);
+  aspect-ratio: 3/4;
+  pointer-events: none;
+  outline: 1px solid #fff9;
+  box-shadow: 0 0 0 100vmax #0d0b15c9;
+}
+.viewfinder {
+  position: absolute;
+  z-index: 3;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) skew(-4deg);
+  display: flex;
+  background: var(--ink);
+  padding: 4px;
+  gap: 3px;
+  box-shadow: 4px 5px #0005;
+}
+.viewfinder button {
+  background: transparent;
+  color: white;
+  padding: 9px 13px;
+  min-height: 42px;
+  white-space: nowrap;
+}
+.viewfinder button[aria-pressed='true'],
+.viewfinder button:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+.viewfinder .save-photo {
+  background: var(--red);
+}
+@media (max-width: 520px) {
+  .viewfinder button {
+    font-size: 14px;
+    padding: 7px 9px;
+  }
+  .top button {
+    width: 31px;
+    height: 33px;
+  }
+  .top {
+    gap: 3px;
+  }
+  .time {
+    font-size: 10px;
+  }
+}
+.cast {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.portrait b {
+  font-size: 15px;
+  padding: 1px 4px;
+}
+.portrait small {
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .cast {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

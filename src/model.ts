@@ -161,13 +161,7 @@ export function defaults(): State {
     user: {
       name: '凛',
       locked: false,
-      avatar: {
-        ...styles[0],
-        skin: '#fffdfb',
-        eyes: '#aa6437',
-        face: 1,
-        build: 1,
-      },
+      avatar: startingLook('Aoi'),
       favorites: [],
     },
     room: {
@@ -197,7 +191,7 @@ export function defaults(): State {
   }
 }
 export const levels = ['学习科目', '个人藏书', '笔记本', '个人作品']
-export const weather = ['晴昼', '黄昏', '夜晚', '雨天']
+export const weather = ['晴日下午', '温暖黄昏', '深夜自习', '雨天']
 export const dateKey = (n = Date.now()) => {
   let d = new Date(n)
   return [
@@ -218,6 +212,10 @@ export const duration = (ms: number) =>
 export const elapsed = (t: Timer, n = Date.now()) =>
   Math.max(0, t.bank + (t.pause ? 0 : n - t.since))
 export type Stage = {
+  photo: boolean
+  camera: {
+    current: null | ((portrait: boolean, mono: boolean) => Promise<Blob>)
+  }
   room: Room
   avatar: Avatar
   items: Entry[]
@@ -230,6 +228,7 @@ export type Stage = {
   onPick: (id: string) => void
 }
 export const characters = [
+  { id: 'Aoi', name: '小葵', type: '猫耳 · 双马尾' },
   { id: 'Shibu', name: '小凛', type: '学院风 · 短发' },
   { id: 'Shino', name: '千夏', type: '学院风 · 长发' },
   { id: 'Fumiriya', name: '阿澈', type: '日系少年' },
@@ -247,6 +246,15 @@ export function startingLook(style: string): Avatar {
     style,
   }
   switch (style) {
+    case 'Aoi':
+      return {
+        ...base,
+        hair: '#776687',
+        eyes: '#eeaa60',
+        top: '#fff6eb',
+        bottom: '#39576a',
+        accessory: '领结',
+      }
     case 'Shino':
       return { ...base, ...styles[1] }
     case 'Fumiriya':

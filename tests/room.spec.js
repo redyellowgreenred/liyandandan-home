@@ -15,9 +15,9 @@ test('WebGL 角色与家具拾取、实景专注和移动端', async ({ page: p 
     })
   }
   await p.goto('./')
-  await p.waitForSelector('canvas[data-avatar="Shibu"]')
+  await p.waitForSelector('canvas[data-avatar="Aoi"]')
   await shot('room')
-  await p.mouse.click(535, 442)
+  await p.mouse.click(457, 462)
   await expect(p.locator('aside')).toHaveAttribute('aria-label', '专注书桌')
   await p.getByText('开始学习', { exact: true }).click()
   await shot('focus')
