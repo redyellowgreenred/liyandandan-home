@@ -1,5 +1,7 @@
 # 运行与验收记录
 
+## 首版验收
+
 2026-12-12 在 macOS、Node.js 23.7、Chrome 和 Playwright 下测试。构建命令为 `npm run build`，测试命令为 `PW_CHANNEL=chrome SCREENSHOTS=1 npm test`。本轮 9 项通过，用时 27.0 秒。静态类型检查与 Vite 生产构建通过。
 
 | 测试路径 | 结果 |
@@ -23,7 +25,23 @@
 
 ### 线上复验
 
-[GitHub Pages 部署](https://github.com/redyellowgreenred/liyandandan-home/actions/runs/48988774771)成功后，在 2026-12-12 对[公开网址](https://redyellowgreenred.github.io/liyandandan-home/)重新执行了上述九项测试。首页 HTTP 200，9 项通过，用时 28.4 秒。测试使用临时的浏览器上下文，未向产品添加预设学习数据。
+[GitHub Pages 部署](https://github.com/redyellowgreenred/liyandandan-home/actions/runs/48988774771)成功后，在 2026-12-12 对当时的公开站点重新执行了上述九项测试。首页 HTTP 200，9 项通过，用时 28.4 秒。测试使用临时的浏览器上下文，未向产品添加预设学习数据。
+
+## 角色与音乐更新
+
+2026-12-12 在 Chrome 上重新执行首版的 9 项测试，并加入下列 3 项。生产构建成功，本地运行 12 项全部通过，用时 32.6 秒。
+
+| 新增检查 | 覆盖内容 |
+| --- | --- |
+| 六个角色 | 在三维场景依次载入六个模型，修改橘饼的下装颜色，切换角色后检查颜色，保存、刷新并进入专注模式 |
+| 内置歌单 | 打开音乐盒前后均不预取录音，逐首检查播放进度，测试拖动、暂停、续播、单曲循环、顺序切歌及爵士筛选 |
+| 旧版存档 | 从旧版三曲歌单升级，保留用户导入的音频和当前选曲 |
+
+另用 FFmpeg 对 17 首新增录音逐一完整解码，未发现解码错误。浏览器中逐首抽测播放进度，未进行全程人工试听。
+
+[新版部署成功](https://github.com/redyellowgreenred/liyandandan-home/actions/runs/48991273145)后，在 [GitHub Pages 新地址](https://redyellowgreenred.github.io/liyandandan-home/)复跑全部 12 项，全部通过，用时 46.8 秒。首页返回 HTTP 200，网页标题为「李彦蛋蛋的温馨小屋」。
+
+### 线上测试命令
 
 ```bash
 BASE_URL=https://redyellowgreenred.github.io/liyandandan-home/ PW_CHANNEL=chrome npm test

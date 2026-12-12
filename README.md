@@ -51,6 +51,7 @@
 
 ## 数据和隐私
 
+- 更名后请将书签更新为[小屋新地址](https://redyellowgreenred.github.io/liyandandan-home/)。在同一个浏览器配置中打开新地址，仍可读取原有存档。旧的参观链接请重新生成。
 - 版本 1 的存档使用 IndexedDB。较小的无音频存档还会在写入期间短暂使用 localStorage。清除站点数据、切换浏览器或更换域名都会影响访问。建议定期在「设置 → 导出备份」下载 JSON。备份包含个人内容和导入的音频，请妥善保管。导入会覆盖现有数据并清除进行中的计时。
 - 作品默认私密。只读参观链接在网址片段中携带昵称、外观、家具、环境和勾选公开的作品标题、简介、正文及链接。不会包含笔记、藏书、文件路径、待办和历史。快照可被转发，发出后无法撤回或自动更新。没有公开内容时，访客仍可参观房间。
 - 同机共学适合在同一浏览器的两个标签页里验证状态同步。创建房间，复制房间码，在另一个标签页的「好友共学」中加入。两个标签页共用本地存档，避免同时编辑知识内容。
@@ -75,7 +76,7 @@ npx playwright install chromium
 npm test
 ```
 
-如已安装桌面 Chrome，可使用 `PW_CHANNEL=chrome npm test`。要重新生成实景截图，运行 `SCREENSHOTS=1 npm test -- tests/room.spec.js`。生产构建输出到 `dist/`，可使用 `npm run preview` 检查。GitHub Pages 工作流从 main 构建并发布静态资源，派生仓库需在 Settings → Pages 选择 GitHub Actions。
+如已安装桌面 Chrome，可使用 `PW_CHANNEL=chrome npm test`。要重新生成实景截图，运行 `PW_CHANNEL=chrome SCREENSHOTS=1 npm test -- tests/room.spec.js tests/collection.spec.js`。生产构建输出到 `dist/`，可使用 `npm run preview` 检查。GitHub Pages 工作流从 main 构建并发布静态资源，派生仓库需在 Settings → Pages 选择 GitHub Actions。
 
 ## 代码结构
 
