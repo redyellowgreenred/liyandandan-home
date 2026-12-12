@@ -1,5 +1,5 @@
 {
-  "name": "inkroom",
+  "name": "liyandandan-home",
   "version": "1.0.0",
   "scripts": {
     "test": "playwright test",

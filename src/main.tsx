@@ -96,7 +96,7 @@ function App({ initial }: { initial: State }) {
   }
   const update: Update = (v) =>
     set((x) => ({ ...x, ...(typeof v === 'function' ? v(x) : v) }))
-  const { music, playing, init } = useMusic(s.playlist, update, toast),
+  const { music, playing, init, player } = useMusic(s.playlist, update, toast),
     peers = usePeers(s)
   const room = guest || (!peers.host && peers.data?.space) || null
   useEffect(() => {
@@ -334,6 +334,7 @@ function App({ initial }: { initial: State }) {
                   <i />
                   {date.toTimeString().slice(0, 5)}
                 </div>
+                <span className="home-name">李彦蛋蛋的温馨小屋</span>
               </button>
               <div className="top">
                 {[
@@ -368,7 +369,7 @@ function App({ initial }: { initial: State }) {
                 >
                   <i className={'disc ' + (playing ? 'spin' : '')} />
                   <div>
-                    <small>INK FM</small>
+                    <small>小屋 FM</small>
                     <b>{playlist.tracks[playlist.index].title}</b>
                   </div>
                 </button>
@@ -438,7 +439,7 @@ function App({ initial }: { initial: State }) {
                 ) : panel === 'closet' ? (
                   <Wardrobe />
                 ) : panel === 'music' ? (
-                  <Music init={init} />
+                  <Music player={player} init={init} />
                 ) : panel === 'settings' ? (
                   <Options />
                 ) : panel === 'share' ? (

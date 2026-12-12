@@ -129,7 +129,7 @@ export function usePeers(s: State) {
   function localRoom(invite = '') {
     leave()
     const id = invite || 'local-' + crypto.randomUUID().slice(0, 8)
-    const ch = new BroadcastChannel('inkroom-' + id)
+    const ch = new BroadcastChannel('liyandandan-home-' + id)
     local.current = ch
     localGuest.current = !!invite
     ch.onmessage = ({ data }) => {
@@ -173,7 +173,7 @@ export function usePeers(s: State) {
       const id = invite || crypto.randomUUID().replaceAll('-', '').slice(0, 12)
       const p = invite
         ? new Peer('study-' + crypto.randomUUID())
-        : new Peer('inkroom-' + id)
+        : new Peer('liyandandan-home-' + id)
       peer.current = p
       const fail = () => {
         if (peer.current === p) {
@@ -195,7 +195,7 @@ export function usePeers(s: State) {
       p.on('open', () => {
         if (!invite) clearTimeout(timeout)
         if (invite) {
-          const c = p.connect('inkroom-' + id, { reliable: true })
+          const c = p.connect('liyandandan-home-' + id, { reliable: true })
           c.on('error', fail)
           c.on('close', fail)
           c.on('open', () => {

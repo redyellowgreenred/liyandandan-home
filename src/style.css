@@ -1054,3 +1054,157 @@ article a {
 .mode-shelf .scrim {
   pointer-events: none;
 }
+.track small {
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 12px;
+}
+.song-heading {
+  min-width: 0;
+}
+.song-heading h2 {
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+.song-heading a,
+.song-heading small {
+  font-size: 13px;
+}
+.song-heading small {
+  display: block;
+  color: #e2d7c9;
+}
+.timeline {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.timeline input {
+  margin: 0;
+  padding: 0;
+}
+.queue {
+  max-height: clamp(158px, 29vh, 310px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block: 2px solid var(--ink);
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+}
+.queue .line {
+  padding: 0;
+}
+.body .song {
+  gap: 14px;
+  padding: 8px 10px;
+  min-height: 43px;
+}
+.song span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.song small {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.body .song[aria-current='true'] {
+  background: var(--red);
+  color: white;
+}
+.genre button {
+  min-width: 14%;
+  font-size: 14px;
+}
+.album {
+  padding: 16px 19px;
+}
+.album i {
+  width: 76px;
+}
+@media (max-width: 540px) {
+  .genre button {
+    font-size: 13px;
+    min-width: 20%;
+  }
+  .album i {
+    width: 58px;
+  }
+}
+.home-name {
+  display: block;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(12px, 1vw, 16px);
+  letter-spacing: 0.08em;
+  padding: 0.2em 0.5em;
+  transform: rotate(4deg);
+  margin: 3px 0 0 5px;
+  clip-path: polygon(3% 2%, 100% 0, 96% 100%, 0 94%);
+}
+@media (max-height: 690px), (max-width: 510px) {
+  .home-name {
+    display: none;
+  }
+}
+.wardrobe-tabs button {
+  min-width: 17%;
+}
+.cast {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+.body .portrait {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 0 4px;
+  border: 2px solid var(--ink);
+  background: #19171b;
+  overflow: hidden;
+}
+.portrait img {
+  width: 100%;
+  aspect-ratio: 1.09;
+  object-fit: cover;
+  display: block;
+}
+.portrait b {
+  margin-top: -9px;
+  background: inherit;
+  transform: skew(-10deg) rotate(-3deg);
+  font-size: 17px;
+  padding: 0 12px;
+}
+.portrait small {
+  font-size: 12px;
+  font-weight: 500;
+}
+.body .portrait[aria-pressed='true'] {
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 3px 3px var(--ink);
+}
+.body .portrait[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: white;
+  background: var(--red);
+  padding: 1px 5px 2px 7px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 20% 93%);
+}
+@media (max-width: 540px) {
+  .portrait small {
+    font-size: 10px;
+  }
+  .wardrobe-tabs button {
+    padding: 8px 4px;
+  }
+}

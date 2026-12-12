@@ -15,6 +15,8 @@ import {
   defaults,
   weather,
   layout,
+  characters,
+  startingLook,
   type Outfit,
   type Room,
   type FurnitureItem,
@@ -61,9 +63,19 @@ export function Wardrobe() {
     u = s.user,
     a = u.avatar,
     [original] = useState(u),
-    [tab, T] = useState(0)
-  const apply = (v: Partial<typeof a>) =>
-    update({ user: { ...u, avatar: { ...a, ...v } } })
+    [tab, T] = useState(8)
+  const plush = ['Mikan', 'Mochi', 'Orbit'].includes(a.style)
+  function apply(v: Partial<typeof a>) {
+    if (v.style && v.style !== a.style) {
+      const looks = { ...u.looks, [a.style]: a }
+      const avatar = { ...(looks[v.style] || startingLook(v.style)), ...v }
+      update({ user: { ...u, looks, avatar } })
+    } else update({ user: { ...u, avatar: { ...a, ...v } } })
+  }
+  function dress(o: Outfit) {
+    const style = plush || a.style === 'Fumiriya' ? a.style : o.style
+    apply({ ...o, style, hair: plush ? a.hair : o.hair })
+  }
   const k = (
     ['top', 'top', 'bottom', 'coat', 'shoes', 'hair', 'accessory'] as const
   )[tab]
@@ -73,24 +85,49 @@ export function Wardrobe() {
   }
   return (
     <>
-      <div className="tabs wrap">
-        {['套装', '上衣', '下装', '外套', '鞋子', '发型', '配饰', '身份'].map(
-          (t, i) => (
-            <button
-              key={t}
-              onClick={() => T(i)}
-              className={tab === i ? 'active' : ''}
-            >
-              {t}
-            </button>
-          ),
-        )}
+      <div className="tabs wrap wardrobe-tabs">
+        <button onClick={() => T(8)} className={tab === 8 ? 'active' : ''}>
+          角色
+        </button>
+        {[
+          '套装',
+          '上衣',
+          '下装',
+          '外套',
+          '鞋子',
+          plush ? '点缀' : '发型',
+          '配饰',
+          '身份',
+        ].map((t, i) => (
+          <button
+            key={t}
+            onClick={() => T(i)}
+            className={tab === i ? 'active' : ''}
+          >
+            {t}
+          </button>
+        ))}
       </div>
-      {tab === 0 ? (
+      {tab === 8 ? (
+        <div className="cast">
+          {characters.map((c) => (
+            <button
+              className="portrait"
+              aria-pressed={a.style === c.id}
+              key={c.id}
+              onClick={() => apply({ style: c.id })}
+            >
+              <img src={'./portraits/' + c.id + '.jpg'} alt="" />
+              <b>{c.name}</b>
+              <small>{c.type}</small>
+            </button>
+          ))}
+        </div>
+      ) : tab === 0 ? (
         <>
           <h3>完整搭配</h3>
           {['放学路上', '薄荷假日', '深夜电台'].map((t, i) => (
-            <button className="look" key={t} onClick={() => apply(styles[i])}>
+            <button className="look" key={t} onClick={() => dress(styles[i])}>
               <b>
                 0{i + 1}　{t}
               </b>
@@ -109,7 +146,7 @@ export function Wardrobe() {
               <button
                 key={t}
                 onClick={() =>
-                  apply({
+                  dress({
                     ...styles[i],
                     hair: a.hair,
                     top: colors[[1, 0, 4][i]],
@@ -175,7 +212,7 @@ export function Wardrobe() {
               </label>
               {(['skin', 'eyes'] as const).map((x, i) => (
                 <div key={x}>
-                  <h3>{['肤色', '瞳色'][i]}</h3>
+                  <h3>{[plush ? '外观底色' : '肤色', '瞳色'][i]}</h3>
                   <Paint value={a[x]} select={(v) => apply({ [x]: v })} />
                 </div>
               ))}
@@ -209,7 +246,7 @@ export function Wardrobe() {
         </div>
       ) : (
         <>
-          {tab === 5 && (
+          {tab === 5 && !plush && a.style !== 'Fumiriya' && (
             <div className="tabs">
               {['Shibu', 'Shino'].map((t, i) => (
                 <button
@@ -222,7 +259,10 @@ export function Wardrobe() {
               ))}
             </div>
           )}
-          <h3>选择颜色</h3>
+          <h3>{tab === 5 ? (plush ? '点缀颜色' : '发色') : '选择颜色'}</h3>
+          {tab === 1 && a.coat && (
+            <p>外套会遮挡上衣。可在「外套」中脱下查看。</p>
+          )}
           <Paint value={a[k]} select={(v) => apply({ [k]: v })} />
           {tab === 3 && (
             <button onClick={() => apply({ coat: '' })}>脱下外套</button>
@@ -473,7 +513,7 @@ export function Settings() {
             a.href = URL.createObjectURL(
               new Blob([JSON.stringify(s)], { type: 'application/json' }),
             )
-            a.download = 'Inkroom-' + Date.now() + '.json'
+            a.download = '李彦蛋蛋的温馨小屋-' + Date.now() + '.json'
             a.click()
             setTimeout(() => URL.revokeObjectURL(a.href), 2000)
           }}

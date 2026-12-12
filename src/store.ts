@@ -29,6 +29,7 @@ export const context = createContext<{
   pause: () => void
 }>(null!)
 export const useRoom = () => useContext(context)
+// Keep the original storage key so that older room saves remain accessible.
 const key = 'inkroom.v1'
 export function valid(s: State) {
   if (
@@ -50,7 +51,23 @@ export function valid(s: State) {
     ![0, 1, 2].includes(s.quality)
   )
     throw Error('无法读取此版本的备份')
-  return s
+  const originals = defaults().playlist.tracks
+  const imported = s.playlist.tracks.filter(
+    (t) => typeof t.src === 'string' && t.src.startsWith('data:'),
+  )
+  const current = s.playlist.tracks[s.playlist.index]?.id
+  const tracks = [...originals, ...imported]
+  return {
+    ...s,
+    playlist: {
+      ...s.playlist,
+      tracks,
+      index: Math.max(
+        0,
+        tracks.findIndex((t) => t.id === current),
+      ),
+    },
+  }
 }
 export async function load() {
   const backup = localStorage.getItem(key)

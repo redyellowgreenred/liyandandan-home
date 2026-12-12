@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { group, studio, label } from './art'
+import { companion } from './companions'
 import { rig, loadAvatar } from './avatar'
 import type { Stage } from './model'
 import { levels } from './model'
@@ -210,7 +211,10 @@ export default function Scene(s: Stage) {
       if (skin !== p.avatar.style) {
         skin = p.avatar.style
         const name = skin
-        loadAvatar(skin)
+        const model = ['Mikan', 'Mochi', 'Orbit'].includes(name)
+          ? Promise.resolve(companion(name))
+          : loadAvatar(name).then((v) => ({ scene: v.scene, ...rig(v) }))
+        model
           .then((v) => {
             if (stopped || name !== skin) {
               dispose(v.scene)
@@ -220,12 +224,16 @@ export default function Scene(s: Stage) {
             actor = v.scene
             avatar.add(actor)
             canvas.dataset.avatar = name
-            person = rig(v)
+            person = v
             person.apply(latest.current.avatar)
           })
           .catch(console.error)
       }
-      if (p.avatar !== stage?.avatar) person?.apply(p.avatar)
+      if (
+        p.avatar !== stage?.avatar &&
+        canvas.dataset.avatar === p.avatar.style
+      )
+        person?.apply(p.avatar)
       const wardrobe = p.panel === 'closet',
         desk = p.room.layout[0],
         near =
@@ -267,8 +275,12 @@ export default function Scene(s: Stage) {
         fov = 54
       } else if (wardrobe) {
         pos.set(0, 1, 2.73)
-        look.set(tiny ? 0 : 0.67, tiny ? 0.26 : 0.82, 0)
-        fov = tiny ? 65 : 41
+        look.set(
+          tiny ? 0 : 0.67,
+          tiny ? 0.26 : skin === 'Fumiriya' ? 0.91 : 0.82,
+          0,
+        )
+        fov = tiny ? 65 : skin === 'Fumiriya' ? 44 : 41
       } else if (near && avatar.visible) {
         pos.set(desk.x + 0.2, 1.34, desk.z + 1.89)
         look.set(desk.x + (p.panel && !tiny ? 0.46 : 0), 1.03, desk.z)
@@ -290,7 +302,7 @@ export default function Scene(s: Stage) {
       }
       if (tiny && wardrobe) {
         pos.set(0, 1.05, 2.95)
-        look.set(0, -0.18, 0)
+        look.set(0, skin === 'Fumiriya' ? -0.06 : -0.18, 0)
         fov = 74
       }
       if (!wardrobe) {

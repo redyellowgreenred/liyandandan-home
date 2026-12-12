@@ -23,8 +23,8 @@
 
 ### 线上复验
 
-[GitHub Pages 部署](https://github.com/redyellowgreenred/inkroom/actions/runs/48988774771)成功后，在 2026-12-12 对[公开网址](https://redyellowgreenred.github.io/inkroom/)重新执行了上述九项测试。首页 HTTP 200，9 项通过，用时 28.4 秒。测试使用临时的浏览器上下文，未向产品添加预设学习数据。
+[GitHub Pages 部署](https://github.com/redyellowgreenred/liyandandan-home/actions/runs/48988774771)成功后，在 2026-12-12 对[公开网址](https://redyellowgreenred.github.io/liyandandan-home/)重新执行了上述九项测试。首页 HTTP 200，9 项通过，用时 28.4 秒。测试使用临时的浏览器上下文，未向产品添加预设学习数据。
 
 ```bash
-BASE_URL=https://redyellowgreenred.github.io/inkroom/ PW_CHANNEL=chrome npm test
+BASE_URL=https://redyellowgreenred.github.io/liyandandan-home/ PW_CHANNEL=chrome npm test
 ```

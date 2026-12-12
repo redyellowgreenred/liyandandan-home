@@ -91,6 +91,7 @@ test('计划与外观、布局持久化、黑白模式', async ({ page: p }) => 
   await text(p, '阅读序言').click()
   await close(p)
   await p.getByTitle('角色衣柜').click()
+  await p.getByRole('button', { name: '套装', exact: true }).click()
   await p.getByText(/薄荷假日/).click()
   await p.getByTitle('收藏搭配').click()
   await text(p, '保存形象').click()
@@ -108,6 +109,7 @@ test('计划与外观、布局持久化、黑白模式', async ({ page: p }) => 
   await expect(text(p, '＋落地绿植')).toBeVisible()
   await close(p)
   await p.getByTitle('角色衣柜').click()
+  await p.getByRole('button', { name: '套装', exact: true }).click()
   await expect(p.getByText('搭配 1')).toBeVisible()
   await close(p)
   await p.getByTitle('今日计划').click()
@@ -141,13 +143,11 @@ test('本地音频、播放控制及混音', async ({ page: p }) => {
   await p.getByTitle('单曲循环').click()
   await p.getByTitle('暂停播放').click()
   await expect(p.getByTitle('播放', { exact: true })).toBeVisible()
-  await p
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: '录音.wav',
-      mimeType: 'audio/wav',
-      buffer: Buffer.alloc(44),
-    })
+  await p.locator('input[type=file]').setInputFiles({
+    name: '录音.wav',
+    mimeType: 'audio/wav',
+    buffer: Buffer.alloc(44),
+  })
   await expect(p.locator('aside')).toContainText('录音.wav')
   await p.getByLabel('移除歌曲').click()
   await expect(p.locator('aside')).not.toContainText('录音.wav')

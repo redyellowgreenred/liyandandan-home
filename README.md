@@ -1,10 +1,24 @@
-# 墨间 · INKROOM
+# 李彦蛋蛋的温馨小屋
 
-[打开在线自习室](https://redyellowgreenred.github.io/inkroom/) · [竞品分析](docs/competitive-analysis.md) · [素材与许可](ASSET_LICENSES.md) · [测试记录](docs/testing.md)
+[打开在线自习室](https://redyellowgreenred.github.io/liyandandan-home/) · [竞品分析](docs/competitive-analysis.md) · [素材与许可](ASSET_LICENSES.md) · [测试记录](docs/testing.md)
 
-在窗边坐下，打开书架，选一门课。墨间是一个中文的 3D 自习室，集成学习记录、个人书库、笔记、待办和专注计时。无需注册，存档留在当前浏览器。
+在窗边坐下，打开书架，选一门课。李彦蛋蛋的温馨小屋是一个中文的 3D 自习室，集成学习记录、个人书库、笔记、待办和专注计时。无需注册，存档留在当前浏览器。
 
-![墨间的黄昏自习室](docs/screenshots/room.jpg)
+![小屋的黄昏](docs/screenshots/room.jpg)
+
+## 选一位学习伙伴
+
+打开「衣柜 → 角色」，点击头像预览，拖动角色即可旋转查看。选好后点「保存形象」。小凛、千夏、阿澈是动漫人物，橘饼和糯米是布偶猫和奶油兔，小满是一台复古机器人。切换角色会保留各自的配色和搭配。
+
+![六种角色与造型预览](docs/screenshots/characters.jpg)
+
+## 小屋电台
+
+点击左下角的唱片即可选歌。内置 **20 首，约 64 分钟**，按「小屋、琴键、原声、爵士、氛围」筛选。除了原有的三段合成音乐，还有 17 首来自 [Kevin MacLeod 的纯音乐](ASSET_LICENSES.md#音乐盒的外部录音)。录音随站点发布，按需加载。播放进度可拖动，支持顺序播放、单曲循环和本地导入。旧版存档打开后会自动补齐歌单，保留导入的音乐和当前选择。
+
+| 橘饼在书桌前 | 音乐盒 |
+| --- | --- |
+| ![布偶猫](docs/screenshots/cat.jpg) | ![曲目选择](docs/screenshots/music.jpg) |
 
 ## 第一次使用
 
@@ -23,7 +37,7 @@
 | 书架第三层 | 分笔记本整理、标签、搜索、Markdown 与公式预览 |
 | 书架第四层 | 作品正文、简介、外部链接、文件路径引用和公开选项 |
 | 书桌与日历 | 番茄钟、正向计时、暂停、恢复、按日待办。计时使用时间戳，后台或刷新后重新计算 |
-| 角色与衣柜 | 两种发型、肤色、脸型与身形微调、服装配色、长袖和耳机、三组预设、收藏与基于规则的搭配 |
+| 角色与衣柜 | 六种角色、肤色、脸型与身形微调、服装配色、长袖和耳机、三组预设、收藏与基于规则的搭配 |
 | 布置与偏好 | 移动、旋转、替换款式、移除、恢复、颜色与布局保存。支持黑白模式、减少动态和三档画质 |
 | 房门与共学 | 只读参观快照、同机双标签页共学、实验性跨设备 WebRTC 共学 |
 
@@ -47,8 +61,8 @@
 建议使用 Node.js 22 和 npm。需从 localhost 或 HTTPS 打开。
 
 ```bash
-git clone https://github.com/redyellowgreenred/inkroom.git
-cd inkroom
+git clone https://github.com/redyellowgreenred/liyandandan-home.git
+cd liyandandan-home
 npm ci
 npm run dev
 ```
@@ -66,10 +80,11 @@ npm test
 ## 代码结构
 
 - `src/Scene.tsx`、`art.ts`、`avatar.ts` 管理 Three.js 摄像机、射线拾取、程序化房间和 VRM 骨骼。
+- `src/companions.ts` 构建三个原创角色，`src/library.ts` 登记曲目和来源。
 - `src/model.ts` 与 `store.ts` 管理领域类型、计时结算和持久化。
 - `src/Shelf.tsx`、`Study.tsx`、`Customize.tsx`、`Music.tsx` 分别处理知识管理、专注、个性化和 Web Audio。
 - `src/share.tsx` 管理只读快照和共学连接。`tests/` 包含 Playwright 流程测试。
 
 ## 当前边界
 
-首版优先支持桌面浏览器。无 WebGL 2 时可继续使用二维学习工具。角色基于两款样本骨架，主要通过材质、袖型和配饰区分搭配，暂不支持导入外部服装或完整捏脸。家具在预设组合内调整。可见书脊数量受层宽限制，全部内容可从列表访问。工作文件仅记录路径，不上传文件。音乐为短循环合成曲，单首导入限制 25 MB。尚未接入账号、跨设备云存档、永久在线房间或 AI 穿搭 API。
+首版优先支持桌面浏览器。无 WebGL 2 时可继续使用二维学习工具。角色由三款 VRM 模型和三个程序化角色组成，外观选项随角色而变化，暂不支持导入外部服装或完整捏脸。家具在预设组合内调整。可见书脊数量受层宽限制，全部内容可从列表访问。工作文件仅记录路径，不上传文件。外部录音需要浏览器支持 AAC，本地导入每首限制 25 MB。尚未接入账号、跨设备云存档、永久在线房间或 AI 穿搭 API。

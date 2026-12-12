@@ -12,10 +12,17 @@ export async function loadAvatar(style: string) {
   const loader = new GLTFLoader()
   loader.register((p) => new VRMLoaderPlugin(p))
   const gltf = await loader.loadAsync(
-    './' + (style === 'Shino' ? 'Shino' : 'Shibu') + '.vrm',
+    './' +
+      (style === 'Fumiriya'
+        ? 'Fumiriya'
+        : style === 'Shino'
+          ? 'Shino'
+          : 'Shibu') +
+      '.vrm',
   )
   const vrm = gltf.userData.vrm as VRM
   VRMUtils.rotateVRM0(vrm)
+  if (style === 'Fumiriya') vrm.scene.scale.setScalar(0.91)
   vrm.springBoneManager?.reset()
   vrm.scene.traverse((o) => {
     if (o instanceof T.Mesh) {
@@ -171,7 +178,7 @@ export function rig(v: VRM) {
       tap = focus ? Math.sin(time * 8) * 0.036 : 0
     hips.position.copy(base)
     if (!stand) {
-      hips.position.y = 0.556
+      hips.position.y = 0.556 / v.scene.scale.y
       hips.position.z = focus ? -0.05 : -0.067
     }
     pose('spine', stand ? 0.015 : rest ? -0.16 : focus ? 0.1 : 0.057)

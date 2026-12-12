@@ -23,6 +23,7 @@ test('WebGL 角色与家具拾取、实景专注和移动端', async ({ page: p 
   await shot('focus')
   await p.getByTitle('结束', { exact: true }).click()
   await p.getByTitle('角色衣柜').click()
+  await p.getByRole('button', { name: '套装', exact: true }).click()
   await p.getByText(/薄荷假日/).click()
   await p.waitForSelector('canvas[data-avatar="Shino"]')
   await shot('wardrobe')

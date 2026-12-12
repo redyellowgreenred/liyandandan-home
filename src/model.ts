@@ -1,3 +1,4 @@
+import { library } from './library'
 export type ClothingItem =
   'top' | 'coat' | 'bottom' | 'shoes' | 'hair' | 'accessory'
 export type Outfit = Record<ClothingItem, string> & { style: string }
@@ -11,6 +12,7 @@ export type User = {
   name: string
   avatar: Avatar
   favorites: Outfit[]
+  looks?: Record<string, Avatar>
   locked: boolean
 }
 export type FurnitureItem = {
@@ -182,10 +184,7 @@ export function defaults(): State {
     minutes: 25,
     rest: 5,
     playlist: {
-      tracks: ['海风来信', '夜行电车', '午后书店'].map((title, i) => ({
-        title,
-        id: String(i),
-      })),
+      tracks: library(),
       index: 0,
       volume: 0.42,
       loop: false,
@@ -228,4 +227,69 @@ export type Stage = {
   playing: boolean
   selected: string
   onPick: (id: string) => void
+}
+export const characters = [
+  { id: 'Shibu', name: '小凛', type: '学院风 · 短发' },
+  { id: 'Shino', name: '千夏', type: '学院风 · 长发' },
+  { id: 'Fumiriya', name: '阿澈', type: '日系少年' },
+  { id: 'Mikan', name: '橘饼', type: '布偶猫' },
+  { id: 'Mochi', name: '糯米', type: '奶油兔' },
+  { id: 'Orbit', name: '小满', type: '复古机器人' },
+]
+export function startingLook(style: string): Avatar {
+  const base: Avatar = {
+    ...styles[0],
+    skin: '#fffdfb',
+    eyes: '#aa6437',
+    face: 1,
+    build: 1,
+    style,
+  }
+  switch (style) {
+    case 'Shino':
+      return { ...base, ...styles[1] }
+    case 'Fumiriya':
+      return {
+        ...base,
+        top: '#c5daee',
+        bottom: '#38465a',
+        hair: '#47312e',
+        accessory: '无',
+        eyes: '#5f936d',
+      }
+    case 'Mikan':
+      return {
+        ...base,
+        skin: '#fff1cf',
+        top: '#f3b948',
+        coat: '#428277',
+        bottom: '#354361',
+        hair: '#d87532',
+      }
+    case 'Mochi':
+      return {
+        ...base,
+        skin: '#fff8f1',
+        top: '#ffe3bc',
+        coat: '#d5687d',
+        accessory: '耳机',
+        hair: '#af657b',
+        shoes: '#d59076',
+        bottom: '#86494a',
+      }
+    case 'Orbit':
+      return {
+        ...base,
+        skin: '#efe5d8',
+        top: '#ff9e43',
+        coat: '#437d9e',
+        hair: '#e65237',
+        eyes: '#79ffe6',
+        bottom: '#455264',
+        shoes: '#354557',
+        accessory: '无',
+      }
+    default:
+      return base
+  }
 }

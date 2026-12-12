@@ -1,4 +1,4 @@
-# 墨间的设计取舍
+# 李彦蛋蛋的温馨小屋的设计取舍
 
 调研以公开商店说明、开发者访谈、示例工程和用户提供的参考截图为依据。截图仅供观察，没有打包进仓库。以下提到的相机参数、骨骼和材质都是本项目的实现选择，未对商业游戏进行代码或资产拆解。
 
@@ -28,6 +28,6 @@
 
 ## 技术调研与验证
 
-比较了 [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit)、[VRoid 模型条件](https://vroid.pixiv.help/hc/en-us/articles/4402614652569) 与 [three-vrm 示例](https://github.com/pixiv/three-vrm/tree/dev/packages/three-vrm/examples)。书架层高、桌椅姿态、交互区域和灯光需要精细配合，所以家具在本项目内程序化建模。角色使用两个明确标为 CC0 的 VRM 样本。可复核的资源路径见[授权说明](../ASSET_LICENSES.md)。
+比较了 [Kenney Furniture Kit](https://kenney.nl/assets/furniture-kit)、[VRoid 模型条件](https://vroid.pixiv.help/hc/en-us/articles/4402614652569) 与 [three-vrm 示例](https://github.com/pixiv/three-vrm/tree/dev/packages/three-vrm/examples)。书架层高、桌椅姿态、交互区域和灯光需要精细配合，所以家具在本项目内程序化建模。人物使用三个明确标为 CC0 的 VRM 样本，另有三种原创的程序化角色。可复核的资源路径见[授权说明](../ASSET_LICENSES.md)。
 
 实际截图检查发现了 VRM 0.x 骨骼坐标方向、手部高度和手机预览裁切问题。最终采用归一化骨骼控制、局部坐标校准，以及手机上下分区的试衣画面。见[测试记录](testing.md)。
