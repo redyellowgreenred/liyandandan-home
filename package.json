@@ -1,0 +1,41 @@
+{
+  "name": "inkroom",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "playwright test",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "license": "UNLICENSED",
+  "description": "",
+  "dependencies": {
+    "@fontsource/anton": "^5.3.0",
+    "@pixiv/three-vrm": "^3.6.1",
+    "fflate": "^0.8.4",
+    "idb-keyval": "^6.3.0",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.91.0",
+    "peerjs": "^1.5.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "type": "module",
+  "overrides": {
+    "katex": "$katex"
+  }
+}
