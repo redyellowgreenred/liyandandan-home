@@ -20,3 +20,11 @@
 
 - 额外尝试 PeerJS 在两个浏览器上下文之间同步，信令可交换，但本机测试没有建立稳定数据通道。该尝试未计入九项通过的测试。连接失败会显示提示，可改用同机双标签页模式。尚未在两台不同网络的真机上验收。
 - 未覆盖 Safari、Firefox、真实手机 GPU、极大存档及长时间功耗。移动端截图为桌面 Chrome 的窄视口。书桌动作是骨骼姿态动画，没有手指接触物理模拟。
+
+### 线上复验
+
+[GitHub Pages 部署](https://github.com/redyellowgreenred/inkroom/actions/runs/48988774771)成功后，在 2026-12-12 对[公开网址](https://redyellowgreenred.github.io/inkroom/)重新执行了上述九项测试。首页 HTTP 200，9 项通过，用时 28.4 秒。测试使用临时的浏览器上下文，未向产品添加预设学习数据。
+
+```bash
+BASE_URL=https://redyellowgreenred.github.io/inkroom/ PW_CHANNEL=chrome npm test
+```
